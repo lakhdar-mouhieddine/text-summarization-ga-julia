@@ -1,0 +1,11 @@
+# fichiers temporaires latex
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+# divers
+.DS_Store
+.vscode/
+.ipynb_checkpoints/
+__pycache__/

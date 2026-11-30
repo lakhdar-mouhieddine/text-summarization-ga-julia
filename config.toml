@@ -1,0 +1,21 @@
+# texte a resumer (un des fichiers de data/)
+input_file = "data/input.txt"
+[nlp]
+use_stopwords = true          # true / false
+
+[fitness]
+alpha = 1.0     # poids de la representativite
+beta  = 0.5     # poids de la penalite de redondance
+gamma = 0.3     # cible de longueur (ratio de phrases selectionnees)
+
+[ga]
+pop_size      = 50          # taille de la population
+generations   = 100         # nombre maximum de generations
+mutation_rate = 0.10        # probabilite de mutation par individu
+elite_ratio   = 0.50        # fraction d'elites conservees
+crossover     = "uniform"   # "uniform" ou "onepoint"
+
+[convergence]
+enabled   = true            # arret anticipe si stagnation
+patience  = 15              # generations sans amelioration avant arret
+min_delta = 1.0e-6          # amelioration minimale significative
