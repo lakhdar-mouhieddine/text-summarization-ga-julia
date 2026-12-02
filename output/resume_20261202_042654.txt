@@ -1,0 +1,40 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:26:55
+  Texte     : data/texte1_HuggingFace.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 50
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=15  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 15
+  Phrases sélectionnées: 5  (33.3%)
+  Score fitness final  : 0.650907
+  Générations réelles  : 21
+  Temps de calcul      : 0.27 s
+  Score baseline Lead-3: 0.319247
+  Gain GA vs baseline  : +0.331661  (+103.9%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+De gauche à droite : la Nigériane Asisat Oshoala, la Camerounaise Gabrielle Onguéné et la Sud-Africaine Janine van Wyk.
+Trois équipes africaines participeront à la Coupe du monde féminine de football qui débute vendredi 7 juin en France : le Nigeria, le Cameroun et l'Afrique du Sud.
+Nigeria : le géant africain Le palmarès continental des Nigérianes est révélateur de la domination exercée par les Super Falcons en Afrique.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Mais à l'échelle mondiale, le Nigeria peine à confirmer.
+Et pour bien préparer le Mondial, un programme fourni, avec des matchs en Europe et en Chine, a été élaboré.
+Cameroun : comme en 2015 ? En Afrique, le Cameroun est un peu perçu comme un perdant magnifique.
+Elles visent le même objectif cette année et leurs chances sont réelles.
+Elles ont acquis une expérience internationale précieuse qui pourrait faire la différence dans la compétition.
+------------------------------------------------------------------------

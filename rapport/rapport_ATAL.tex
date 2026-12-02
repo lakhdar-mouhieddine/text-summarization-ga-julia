@@ -1,0 +1,290 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{a4wide}
+\usepackage{babel}
+\babelprovide[import, main]{french}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+\lstset{basicstyle=\ttfamily\footnotesize, frame=single, columns=fullflexible,
+        literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1}
+\parskip6pt
+\setlength{\topmargin}{-20mm}
+\setlength{\textheight}{245mm}
+
+\begin{document}
+
+~
+\vspace{45mm}
+{\large
+\begin{center}
+  Nantes Université --- UFR Sciences et Techniques\\
+  Master informatique --- parcours ATAL\\
+  Année académique 2026-2027
+  \vspace{25mm}
+
+  {\LARGE
+     Exercice thématique --- spécialité ATAL\\
+     \vspace{5mm}
+     {\huge \textbf{Métaheuristiques}}\\
+     \vspace{5mm}
+     Résumé automatique extractif par algorithme génétique\\
+     \vspace{10mm}
+     Lakhdar \textsc{Bouguerra}
+  }
+\end{center}
+}
+\vfill
+\break
+
+% =====================================================================
+\section{Implémentation}
+
+\subsection{Pipeline et choix de prétraitement}
+
+Tout le code est dans \texttt{src/main.jl} ; on le lance avec \texttt{include("main.jl")} depuis \texttt{src/}, et les paramètres sont lus dans \texttt{config.toml}. Le pipeline suit l'énoncé :
+\begin{itemize}
+\item \textbf{Lecture} : une phrase par ligne. Les lignes commençant par \texttt{\#} (en-tête des textes MLSUM) sont ignorées.
+\item \textbf{Nettoyage} (\texttt{clean\_string}) : passage en minuscules, puis remplacement de tout caractère qui n'est ni une lettre ni un chiffre par un espace. On remplace par un espace plutôt que de supprimer, pour que « l'assiette » donne deux mots, « l » et « assiette », et non le mot inexistant « lassiette ». Si \texttt{use\_stopwords = true}, on retire les mots vides de la liste française de \texttt{Languages.jl}, complétée par les lettres isolées issues des élisions (\textit{l}, \textit{d}, \textit{qu}, \textit{s}, \textit{n}\dots).
+\item \textbf{TF-IDF} : \texttt{TokenDocument}, \texttt{Corpus}, \texttt{update\_lexicon!}, \texttt{DocumentTermMatrix}, puis \texttt{tf\_idf} de \texttt{TextAnalysis.jl}. Le vecteur du texte est la moyenne des lignes de la matrice TF-IDF.
+\item \textbf{Sorties} : un fichier \texttt{output/resume\_<date>.txt} reprenant le format de la trace d'exemple (configuration, statistiques, résumé Lead-3, résumé GA), et la courbe \texttt{output/convergence\_<date>.png} avec la baseline Lead-3 en pointillés.
+\end{itemize}
+
+\subsection{Fonction de fitness}
+
+$f(x) = \alpha\,\mathrm{sim}(x) - \left|\frac{|x|_1}{n}-\gamma\right| - \beta\,\mathrm{red}(x)$, avec la signature imposée. On note $k=|x|_1$.
+\begin{itemize}
+\item Si $k=0$, on renvoie $-\infty$, comme le demande l'énoncé.
+\item $\mathrm{sim}(x)$ est le cosinus entre la moyenne des lignes TF-IDF sélectionnées et le vecteur du texte.
+\item $\mathrm{red}(x)$ est le cosinus moyen sur les $\binom{k}{2}$ paires de phrases sélectionnées. Si $k=1$, il n'y a aucune paire : on pose $\mathrm{red}=0$, ce qui évite une division par zéro.
+\end{itemize}
+Le coût d'une évaluation est en $O(k^2 v)$, où $v$ est la taille du vocabulaire, ce qui reste négligeable sur ces textes.
+
+\subsection{Opérateurs génétiques}
+\begin{itemize}
+\item \texttt{crossover\_onepoint} : un point de coupure $c$ tiré uniformément dans $\{1,\dots,n-1\}$ ; l'enfant vaut \texttt{vcat(p1[1:c], p2[c+1:n])}.
+\item \texttt{crossover\_uniform} : chaque gène est hérité de \texttt{p1} ou de \texttt{p2} avec probabilité $1/2$.
+\item \texttt{mutation!} : avec probabilité $p_m$ (\textit{par individu}, comme dans l'énoncé), on inverse \emph{un} bit tiré au hasard.
+\item \texttt{apply\_crossover} choisit l'opérateur selon \texttt{cfg["ga"]["crossover"]}.
+\end{itemize}
+
+\subsection{Boucle \texttt{genetic\_algorithm}}
+\begin{enumerate}
+\item \textbf{Initialisation} : \texttt{pop\_size} chromosomes aux bits tirés uniformément dans $\{0,1\}$.
+\item \textbf{Évaluation} : on évalue toute la population. Le meilleur global n'est remplacé que si un individu le dépasse de plus de \texttt{min\_delta} ; sinon, le compteur de stagnation augmente. La valeur courante est ajoutée à \texttt{history} à chaque génération.
+\item \textbf{Arrêt} : si la convergence est activée, on s'arrête dès que la stagnation atteint \texttt{patience}. Dans tous les cas, on s'arrête après \texttt{generations} générations.
+\item \textbf{Élitisme} : on conserve les $\max(2, \mathrm{round}(\text{elite\_ratio}\times\text{pop\_size}))$ meilleurs individus, copiés tels quels. Le meilleur individu ne peut donc jamais être perdu.
+\item \textbf{Reproduction} : on complète la population avec des enfants de deux élites tirées au hasard, en appliquant le croisement choisi puis la mutation.
+\end{enumerate}
+La fonction renvoie \texttt{(best\_individu, best\_score, history)}, comme l'impose la signature.
+
+\subsection{Vérification}
+\begin{itemize}
+\item \textbf{Comparaison avec la trace d'exemple fournie} (\texttt{input.txt}, configuration par défaut). Notre GA sélectionne \emph{exactement les mêmes 9 phrases} que la trace de référence (phrases 5, 6, 9, 10, 12, 15, 18, 21 et 25). Les scores diffèrent légèrement : 0{,}7055 contre 0{,}7085 pour le GA, et 0{,}1519 contre 0{,}1551 pour Lead-3. Ces écarts s'expliquent par des détails du nettoyage (liste exacte de mots vides, traitement des apostrophes), qui modifient un peu les poids TF-IDF.
+\item \textbf{Optimum exact} : pour \texttt{texte1} ($n=15$), on énumère les $2^{15}$ résumés possibles (fonction \texttt{optimum\_exhaustif}). L'optimum vaut $f^*=0{,}6583$ (phrases 5, 9, 13, 14 et 15). \input{optimum_texte2.tex}
+\end{itemize}
+
+% =====================================================================
+\section{Protocole expérimental}
+
+\begin{itemize}
+\item On fait varier \textbf{un seul paramètre à la fois}, tous les autres restant à leur valeur par défaut (\texttt{config.toml}), pour toutes les valeurs du tableau 1 de l'énoncé.
+\item On fait \textbf{10 runs} par configuration, avec les graines 1 à 10 (\texttt{Random.seed!}). L'énoncé en demande au moins 5.
+\item On teste les \textbf{4 textes} MLSUM, soit 1\,400 runs au total. On rapporte la moyenne et l'écart-type de la fitness finale (fichier \texttt{output/experiences/resultats.csv}).
+\item Le code est dans \texttt{src/experiences.jl} (\texttt{lancer\_experiences()}, \texttt{experiences\_complementaires()}).
+\item La machine est une machine virtuelle Linux (Intel Xeon à 2{,}1 GHz), avec Julia 1.13 et TextAnalysis.jl.
+\end{itemize}
+
+\textbf{Point de méthode important.} Les valeurs de fitness ne sont \emph{comparables} entre configurations que si la fonction de fitness ne change pas, c'est-à-dire pour les paramètres de l'AG ($\mu$, $p_m$, élites, croisement, arrêt). Pour $\alpha$, $\beta$, $\gamma$ et les stopwords, c'est la fonction objectif elle-même qui change. On analyse alors ses \emph{composantes} : nombre de phrases retenues $k$, représentativité $\mathrm{sim}$ et redondance $\mathrm{red}$.
+
+% =====================================================================
+\section{Étude des paramètres de l'algorithme génétique}
+
+Dans les tableaux, chaque case donne la fitness finale moyenne (écart-type) sur 10 runs. « gén. » est le nombre moyen de générations effectuées, et « ms » le temps moyen d'un run, tous textes confondus.
+
+\newcommand{\tabga}[3]{%
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+#1 & texte1 ($n$=15) & texte2 ($n$=25) & texte3 ($n$=38) & texte4 ($n$=50) & gén. & ms \\ \midrule
+\input{tables/#2}
+\end{tabular}\caption{#3}\end{table}}
+
+\tabga{$\mu$}{pop.tex}{Taille de population.}
+
+\textbf{Taille de population $\mu$.} C'est le paramètre le plus influent. Avec $\mu=20$, la population perd vite sa diversité : on observe une convergence prématurée, la moins bonne moyenne et la plus forte variance (écart-type 0{,}014 sur \texttt{texte1}). Passer de 50 à 200 améliore la fitness sur les quatre textes et réduit l'écart-type d'un facteur 2 à 5. Sur \texttt{texte1}, $\mu=200$ atteint l'optimum exact (0{,}6583) dans \emph{les 10 runs}. Le coût suit linéairement $\mu$ (environ 20 ms à 200 ms par run), ce qui reste négligeable.
+
+\tabga{$p_m$}{mut.tex}{Taux de mutation (par individu).}
+
+\textbf{Taux de mutation $p_m$.} L'effet est faible, car la mutation n'inverse qu'\emph{un seul} bit par individu muté : même avec $p_m=0{,}3$, la perturbation reste douce. Un taux élevé ($0{,}3$) donne la meilleure moyenne sur \texttt{texte1} et \texttt{texte4} et prolonge un peu la recherche (39 générations contre 33). Sur \texttt{texte2} et \texttt{texte3}, les écarts entre taux restent de l'ordre de l'écart-type. Un taux très faible ($0{,}01$) arrête l'algorithme plus tôt, sur une solution un peu moins bonne : c'est le signe d'une diversité insuffisante. Dans les plages testées, aucun taux ne transforme la recherche en marche aléatoire.
+
+\tabga{elite\_ratio}{elite.tex}{Ratio d'élites.}
+
+\textbf{Ratio d'élites.} Avec 25\,\% d'élites, la pression de sélection est forte : l'algorithme converge vite (25 générations) mais moins bien, signe d'une convergence prématurée. Avec 75\,\%, il converge lentement (56 générations, presque deux fois plus de temps) sans gain systématique. La valeur par défaut, 50\,\%, est le meilleur compromis.
+
+\tabga{croisement}{cross.tex}{Opérateur de croisement.}
+
+\textbf{Croisement uniforme ou un point.} Le croisement uniforme est meilleur \emph{sur les 4 textes}, avec une variance 2 à 4 fois plus faible. L'écart grandit avec la taille du texte (0{,}003 sur \texttt{texte1}, 0{,}013 sur \texttt{texte4}). Ce résultat est cohérent avec la nature du problème : le croisement un point suppose que les gènes voisins sont corrélés, mais deux phrases voisines ne forment pas forcément un « bloc » utile au résumé. Sur la figure~\ref{fig:conv4}, le croisement un point plafonne nettement plus bas.
+
+\tabga{patience}{patience.tex}{Patience de l'arrêt anticipé.}
+\tabga{enabled}{enabled.tex}{Arrêt anticipé activé ou non (100 générations).}
+\tabga{min\_delta}{mindelta.tex}{Seuil d'amélioration \texttt{min\_delta}.}
+\tabga{generations}{gen.tex}{Nombre maximal de générations (arrêt anticipé actif).}
+
+\textbf{Critère d'arrêt.}
+\begin{itemize}
+\item \textbf{L'arrêt anticipé est efficace.} Avec la patience par défaut (15), il réduit le nombre de générations de 100 à 35 en moyenne, et le temps d'un facteur 2 à 3, pour une perte nulle (texte1, texte2) ou négligeable (moins de 0{,}0005 ailleurs).
+\item \textbf{Une patience de 5 est trop courte} : la recherche s'arrête sur des paliers temporaires, et la fitness baisse sur les grands textes.
+\item \textbf{Une patience de 30 égale l'absence d'arrêt}, pour la moitié des générations.
+\item \textbf{\texttt{min\_delta} n'a aucun effet} entre $10^{-8}$ et $10^{-4}$ : les améliorations de la fitness sont toujours bien supérieures à $10^{-4}$.
+\item \textbf{Le paramètre \texttt{generations} n'a aucun effet tant que l'arrêt anticipé est actif}, puisque celui-ci se déclenche avant 50 générations. Pour mesurer son influence, on l'a donc testé \emph{sans} arrêt anticipé (tableau~\ref{tab:compl}) : 50, 100 et 200 générations donnent la même qualité. Au-delà de 50 générations, la recherche est donc figée.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{convergence_texte4.pdf}
+\caption{Courbes de convergence moyennes (10 runs) sur \texttt{texte4}, un paramètre variant à la fois. Une courbe se termine à la dernière génération effectuée par le run le plus long.}
+\label{fig:conv4}
+\end{figure}
+
+% =====================================================================
+\section{Courbes de convergence}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{conv_texte1.png}
+\includegraphics[width=0.49\textwidth]{conv_texte4.png}
+\caption{Courbes produites par \texttt{main.jl} (configuration par défaut, graine 1). À gauche \texttt{texte1}, à droite \texttt{texte4}.}
+\label{fig:png}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Vitesse.} L'essentiel du gain est obtenu en 10 à 20 générations : la fitness passe d'environ 0{,}64 (meilleur individu aléatoire) à plus de 0{,}70. Elle progresse ensuite par petits paliers. La baseline Lead-3 reste très loin en dessous (0{,}06 à 0{,}32 selon le texte), puisqu'elle ignore la cible de longueur.
+\item \textbf{Arrêt anticipé.} Il se déclenche en moyenne après 22 générations sur \texttt{texte1}, et après 42 à 45 sur \texttt{texte3} et \texttt{texte4}. Il intervient d'autant plus tard que le texte est long, car l'espace de recherche est plus grand et les paliers plus nombreux.
+\item \textbf{Convergence prématurée.} Trois configurations en montrent des signes nets : $\mu=20$, \texttt{elite\_ratio}=0{,}25 et le croisement un point. Toutes trois atteignent un plateau vite et bas (figure~\ref{fig:conv4}). La diversité est en cause : 10 solutions finales différentes sur 10 runs pour $\mu=20$ sur \texttt{texte1}, contre 1 seule (l'optimum) pour $\mu=200$.
+\end{itemize}
+
+% =====================================================================
+\section{Étude des paramètres de la fitness}
+
+Chaque case donne $k/n$ (nombre de phrases retenues), puis $\mathrm{sim}$ et $\mathrm{red}$ moyens sur 10 runs.
+
+\newcommand{\tabfit}[3]{%
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{l|ccc|ccc|ccc|ccc}\toprule
+ & \multicolumn{3}{c|}{texte1} & \multicolumn{3}{c|}{texte2} & \multicolumn{3}{c|}{texte3} & \multicolumn{3}{c}{texte4}\\
+#1 & $k/n$ & sim & red & $k/n$ & sim & red & $k/n$ & sim & red & $k/n$ & sim & red \\ \midrule
+\input{tables/#2}
+\end{tabular}\caption{#3}\end{table}}
+
+\tabfit{$\gamma$}{gamma.tex}{Longueur cible $\gamma$.}
+
+\textbf{Longueur cible $\gamma$.} Le nombre de phrases suit bien la cible, à une phrase près, pour $\gamma=0{,}3$ et $0{,}4$ sur tous les textes (par exemple 12/38 et 16/38 pour \texttt{texte3}, contre des cibles de 11,4 et 15,2). Pour $\gamma=0{,}2$, le GA garde une ou deux phrases de plus que la cible sur les textes longs (12,4/50 au lieu de 10 pour \texttt{texte4}). Une phrase de plus coûte $1/n$ en pénalité, soit 0{,}02 pour $n=50$, mais rapporte davantage en représentativité. La pénalité de longueur devient donc relativement faible sur les longs textes.
+
+\tabfit{$\alpha$}{alpha.tex}{Poids de la représentativité $\alpha$.}
+
+\textbf{Représentativité $\alpha$.} Entre $\alpha=0{,}5$ et $\alpha=1$, le résumé change peu. Avec $\alpha=2$, en revanche, le gain en représentativité \emph{domine} la pénalité de longueur, dont le poids est fixé à 1 : le GA garde alors 9/15, 13,6/25, 21/38 et 24,6/50 phrases, soit environ 55 à 60\,\% du texte au lieu de 30\,\%. Comme $\alpha$ et la pénalité de longueur ne sont pas normalisés entre eux, \textbf{$\gamma$ ne contrôle plus la longueur dès que $\alpha$ s'éloigne de 1}. Ce n'est pas un défaut de l'algorithme : c'est une propriété de la fonction objectif.
+
+\tabfit{$\beta$}{beta.tex}{Poids de la redondance $\beta$.}
+
+\textbf{Redondance $\beta$.} Son effet est \emph{faible}. Même avec $\beta=0$, la redondance moyenne des résumés reste minuscule : de 0{,}003 à 0{,}017. Les phrases étant courtes, et les mots vides retirés, deux phrases différentes partagent rarement des termes, si bien que leurs vecteurs TF-IDF sont presque orthogonaux. $\beta=0$ double néanmoins la redondance sur \texttt{texte4} (0{,}017 contre 0{,}009), et $\beta=1$ la réduit encore un peu. On observe aussi un effet sur la diversité des solutions : avec $\beta=0$, les 10 runs donnent 10 résumés différents sur \texttt{texte2}, contre 7 avec $\beta=0{,}5$. Sans le terme de redondance, plusieurs résumés deviennent presque équivalents en fitness.
+
+\tabfit{stopwords}{stopwords.tex}{Filtrage des mots vides.}
+
+\textbf{Mots vides.} Sans filtrage, la représentativité \emph{et} la redondance augmentent nettement (red multipliée par 2 à 13). Les mots grammaticaux (\textit{de}, \textit{la}, \textit{les}\dots) sont communs à presque toutes les phrases : ils rapprochent artificiellement chaque phrase du texte global, et les phrases entre elles. La mesure devient moins discriminante, et ce sont surtout les mots grammaticaux qui guident la sélection. Le filtrage des mots vides est donc nécessaire pour que $\mathrm{sim}$ et $\mathrm{red}$ mesurent un contenu thématique.
+
+% =====================================================================
+\section{Meilleure configuration}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}\toprule
+configuration & texte1 & texte2 & texte3 & texte4 & gén. & ms \\ \midrule
+\input{tables/compl.tex}
+\end{tabular}
+\caption{Expériences complémentaires (10 runs, fitness par défaut $\alpha=1$, $\beta=0{,}5$, $\gamma=0{,}3$).}
+\label{tab:compl}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+configuration (le reste par défaut) & \texttt{texte1} ($f^*=0{,}6583$) & \texttt{texte2} ($f^*=0{,}6894$) \\ \midrule
+\input{tables/succes.tex}
+\end{tabular}
+\caption{Nombre de runs (sur 10) qui atteignent l'optimum exact, calculé par énumération.}
+\label{tab:succes}
+\end{table}
+
+On ne cherche la meilleure configuration que parmi les paramètres de l'AG, à fitness fixée : les paramètres de la fitness définissent \emph{ce qu'est} un bon résumé, ils ne se comparent donc pas par leur score. Les études précédentes conduisent à retenir :
+\[
+\mu=200,\quad \text{croisement uniforme},\quad p_m=0{,}10,\quad \text{elite\_ratio}=0{,}5,\quad \text{arrêt anticipé avec patience}=30.
+\]
+Cette configuration améliore la fitness moyenne sur les \emph{quatre} textes. Elle divise l'écart-type par 2 à 5, et l'annule sur \texttt{texte1}. Elle atteint l'optimum exact dans 10 runs sur 10 sur \texttt{texte1}, et dans 8 sur 10 sur \texttt{texte2}, alors que la configuration par défaut ne l'atteint \emph{jamais} sur \texttt{texte2} (tableau~\ref{tab:succes}). Elle coûte environ 0{,}3 s par run en moyenne, et 0{,}5 s sur \texttt{texte4} : c'est négligeable pour un résumé. La patience de 30 évite les arrêts sur des paliers temporaires, et une population plus grande corrige la principale faiblesse observée, la perte de diversité.
+
+\textbf{Limite.} Sur \texttt{texte4} ($n=50$), même cette configuration produit encore 10 résumés différents en 10 runs. Le paysage de recherche y est très plat : beaucoup de résumés ont des fitness très proches, et l'AG ne converge pas vers une solution unique.
+
+% =====================================================================
+\section{Analyse critique}
+
+\textbf{Croisement uniforme ou un point.} L'uniforme l'emporte sur tous les textes, comme on l'a vu plus haut. L'ordre des phrases n'a pas de lien avec la qualité d'un résumé, donc l'hypothèse de blocs de gènes contigus, sur laquelle repose le croisement un point, ne tient pas ici.
+
+\textbf{Effet des stopwords.} Le filtrage est nécessaire pour que la fitness mesure le contenu, comme on l'a vu plus haut. Il modifie d'ailleurs les phrases choisies : sur \texttt{texte4}, sans filtrage, le GA sélectionne la première phrase de l'article, qui présente l'appel, alors qu'avec filtrage il l'ignore.
+
+\textbf{Comportement selon le type de texte.}
+\begin{itemize}
+\item \textbf{\texttt{texte1}} (narratif, 15 phrases) est facile : l'optimum est atteint dès $\mu\ge100$.
+\item \textbf{\texttt{texte4}} (argumentatif, 50 phrases) est le plus difficile : les écarts-types les plus élevés, 10 solutions différentes en 10 runs pour presque toutes les configurations, et la convergence la plus longue. Dans un texte argumentatif, les idées sont reformulées de nombreuses fois et le vocabulaire est réparti dans tout le texte. Beaucoup de sous-ensembles de phrases donnent alors un vecteur moyen proche de celui du texte, d'où un paysage plat.
+\item \textbf{La difficulté croît avec $n$}, comme l'annonce l'énoncé, mais le registre compte autant : \texttt{texte3} (38 phrases) converge plus nettement que \texttt{texte4}.
+\end{itemize}
+
+\textbf{Un biais structurel : les phrases courtes.} En lisant les résumés, on remarque un net biais vers les phrases \emph{courtes}, que confirme le tableau~\ref{tab:long}.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccc}\toprule
+ & mots/phrase & \multicolumn{2}{c}{GA (stopwords filtrés)} & \multicolumn{2}{c}{GA (sans filtrage)} \\
+texte & (texte) & mots/phrase & part du tiers le + court & mots/phrase & part du tiers le + court \\ \midrule
+\input{tables/longueur.tex}
+\end{tabular}
+\caption{Longueur des phrases retenues (10 runs, configuration par défaut). Au hasard, on attendrait environ 33\,\% de phrases dans le tiers le plus court.}
+\label{tab:long}
+\end{table}
+
+Entre 61 et 95\,\% des phrases retenues appartiennent au tiers le plus court du texte. La cause est dans la fonction de fitness : la pénalité de longueur compte des \emph{phrases} et non des mots, donc une phrase courte « coûte » autant qu'une longue. De plus, une phrase courte a un vecteur TF-IDF presque orthogonal aux autres, ce qui ne la pénalise pas en redondance. Le résumé obtenu représente ainsi environ 20 à 25\,\% des \emph{mots} du texte, pour 30\,\% des phrases.
+
+% =====================================================================
+\section{Évaluation qualitative des résumés}
+
+Les résumés commentés ici sont ceux de la configuration par défaut, graine 1 (fichiers \texttt{output/resume\_*.txt}).
+
+\textbf{\texttt{texte3} (géopolitique, 12 phrases sur 38).}
+\begin{itemize}
+\item \textbf{Pertinence} : le résumé couvre bien les grands thèmes (guerre commerciale, Taïwan, technologie, analyse de la « nouvelle guerre froide »). Il ignore en revanche toute l'accroche de l'article : le forum de Singapour et l'interdiction de Huawei, c'est-à-dire l'événement qui justifie l'article (phrases 1 à 8).
+\item \textbf{Cohérence} : le résumé s'ouvre sur « Pékin a répliqué en augmentant ses propres droits de douane », une réplique à un fait absent du résumé.
+\item \textbf{Redondance} : faible. On note cependant plusieurs phrases génériques sur « les deux pays », qui sont thématiquement centrales mais peu informatives.
+\end{itemize}
+Avec $\beta=1$, le GA récupère les phrases 2, 3 et 5 (Shanahan, les tensions, Huawei), ce qui améliore la pertinence.
+
+\textbf{\texttt{texte4} (éditorial, 15 phrases sur 50).}
+\begin{itemize}
+\item \textbf{Pertinence} : le cœur de l'argument est présent (secret, droit aux origines, levée de l'anonymat, projet de loi). La phrase d'ouverture qui présente l'appel est absente.
+\item \textbf{Cohérence} : le biais vers les phrases courtes est flagrant. Le résumé contient « Depuis, la société a évolué. », « Or les choses ont radicalement changé. », « Mais parallèlement, elles ont renforcé le secret. » et « Il serait dommage de la manquer. ». Ce sont des connecteurs argumentatifs, qui n'ont pas de sens hors de leur contexte.
+\item \textbf{Redondance} : nulle au sens lexical, alors que plusieurs phrases répètent la même idée, le droit des enfants à connaître leurs origines. La redondance TF-IDF ne détecte pas les \emph{reformulations}.
+\end{itemize}
+
+\textbf{Écart entre la fitness et la qualité perçue.} Pour un article de presse, la baseline Lead-3 (les trois premières phrases) est souvent un très bon résumé, car le journaliste y concentre l'essentiel. Elle obtient pourtant une fitness très basse (0{,}06 à 0{,}32), parce qu'elle ne respecte pas la cible de longueur et qu'elle se concentre sur un sous-thème. La fitness mesure une \emph{couverture lexicale moyenne}, pas l'informativité ni la cohérence.
+
+% =====================================================================
+\section{Conclusion et pistes}
+
+L'algorithme génétique optimise efficacement la fonction objectif : il atteint l'optimum exact sur \texttt{texte1}, converge en moins d'une seconde et dépasse largement la baseline. Les paramètres les plus utiles sont la taille de population et le croisement uniforme. Le critère d'arrêt (patience 15 à 30) fait gagner beaucoup de temps sans perte de qualité.
+
+Les limites viennent surtout de la \emph{fonction objectif} : biais vers les phrases courtes, contrôle de la longueur perdu dès que $\alpha\neq1$, redondance mal mesurée par TF-IDF, position des phrases ignorée. Plusieurs pistes en découlent :
+\begin{itemize}
+\item une pénalité de longueur en \emph{mots} plutôt qu'en phrases ;
+\item un bonus de position, adapté aux articles de presse ;
+\item des représentations sémantiques (plongements de phrases) pour mesurer la redondance entre reformulations ;
+\item une évaluation par ROUGE contre les résumés de référence de MLSUM, pour vérifier que la fitness est bien corrélée à la qualité.
+\end{itemize}
+
+\end{document}

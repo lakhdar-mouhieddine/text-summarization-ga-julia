@@ -1,0 +1,47 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:27:01
+  Texte     : data/texte3_HuggingFace.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 50
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=15  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 38
+  Phrases sélectionnées: 12  (31.6%)
+  Score fitness final  : 0.67377
+  Générations réelles  : 49
+  Temps de calcul      : 0.163 s
+  Score baseline Lead-3: 0.078249
+  Gain GA vs baseline  : +0.595521  (+761.1%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+Au forum sur la sécurité de Singapour, le ministre de la défense chinois Wei Fenghe a promis de « combattre jusqu'au bout » si quelqu'un osait séparer Taiwan de la Chine.
+Le secrétaire américain à la défense, Patrick Shanahan, a averti pour sa part que la Chine cherchait à « militariser la mer de Chine méridionale ».
+Ces déclarations illustrent la profondeur des tensions entre les deux premières puissances mondiales, qui s'affrontent désormais sur tous les fronts.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Pékin a répliqué en augmentant ses propres droits de douane sur 60 milliards de dollars d'importations américaines.
+Les deux pays ne se parlent plus depuis plusieurs semaines au niveau ministériel.
+Cette dispute commerciale s'inscrit dans un contexte de rivalité stratégique plus large entre les deux pays.
+Les États-Unis cherchent à contrôler l'accès de la Chine aux technologies de pointe en resserrant les contrôles à l'exportation.
+La question de Taiwan constitue l'un des points les plus sensibles de la relation sino-américaine.
+Washington maintient des relations officieuses avec Taipei et lui vend des armes, ce que Pékin condamne comme une ingérence dans ses affaires intérieures.
+Sur le plan diplomatique, les deux pays s'affrontent également dans les enceintes multilatérales.
+Certains analystes estiment que nous sommes entrés dans une nouvelle guerre froide, avec deux blocs qui s'affrontent à l'échelle mondiale.
+Ce qui est certain, c'est que la relation entre les États-Unis et la Chine va continuer à dominer l'agenda international dans les années à venir.
+Les marchés financiers, qui ont réagi nerveusement aux dernières escalades commerciales, restent particulièrement attentifs à l'évolution de cette relation.
+Mais les observateurs estiment que même si un accord commercial était conclu, les tensions structurelles entre les deux puissances ne disparaîtraient pas pour autant.
+La compétition sino-américaine semble être l'une des réalités durables du monde du XXIe siècle.
+------------------------------------------------------------------------

@@ -1,0 +1,43 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:26:59
+  Texte     : data/texte2_HuggingFace.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 200
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=30  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 25
+  Phrases sélectionnées: 8  (32.0%)
+  Score fitness final  : 0.689368
+  Générations réelles  : 43
+  Temps de calcul      : 0.137 s
+  Score baseline Lead-3: 0.148425
+  Gain GA vs baseline  : +0.540942  (+364.5%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+Un adolescent de 14 ans a été blessé à la tête par un tir de lanceur de balles de défense (LBD) lors de la manifestation des « gilets jaunes » à Marseille, le 1er décembre 2018.
+Le parquet de Marseille a ouvert une enquête préliminaire pour « violences volontaires aggravées par personne dépositaire de l'autorité publique ».
+Des heurts en marge de la manifestation de « gilets jaunes » à Marseille, le 8 décembre 2018.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Il souffre d'un traumatisme crânien et d'une « fracture occipitale ».
+L'avocat critique le délai entre les faits et l'ouverture de l'enquête.
+Maria sera hospitalisée quinze jours.
+L'IGPN, la police des polices, a été saisie mais ses conclusions ne sont pas encore connues.
+La préfecture de police de Marseille n'a pas souhaité commenter ces affaires.
+Plusieurs blessés graves ont été recensés depuis le début du mouvement, en novembre 2018.
+C'est une question à laquelle l'enquête préliminaire devra répondre.
+Le dossier a été confié à la brigade criminelle de Marseille.
+------------------------------------------------------------------------

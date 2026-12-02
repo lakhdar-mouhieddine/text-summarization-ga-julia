@@ -1,0 +1,40 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:26:57
+  Texte     : data/texte1_HuggingFace.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 200
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=30  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 15
+  Phrases sélectionnées: 5  (33.3%)
+  Score fitness final  : 0.658303
+  Générations réelles  : 37
+  Temps de calcul      : 0.075 s
+  Score baseline Lead-3: 0.319247
+  Gain GA vs baseline  : +0.339057  (+106.2%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+De gauche à droite : la Nigériane Asisat Oshoala, la Camerounaise Gabrielle Onguéné et la Sud-Africaine Janine van Wyk.
+Trois équipes africaines participeront à la Coupe du monde féminine de football qui débute vendredi 7 juin en France : le Nigeria, le Cameroun et l'Afrique du Sud.
+Nigeria : le géant africain Le palmarès continental des Nigérianes est révélateur de la domination exercée par les Super Falcons en Afrique.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Mais à l'échelle mondiale, le Nigeria peine à confirmer.
+Cameroun : comme en 2015 ? En Afrique, le Cameroun est un peu perçu comme un perdant magnifique.
+Elles visent le même objectif cette année et leurs chances sont réelles.
+A Rio, certaines des joueuses retenues pour cette Coupe du monde étaient déjà présentes.
+Elles ont acquis une expérience internationale précieuse qui pourrait faire la différence dans la compétition.
+------------------------------------------------------------------------

@@ -1,0 +1,50 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:27:03
+  Texte     : data/texte4_HuggingFace.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 50
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=15  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 50
+  Phrases sélectionnées: 15  (30.0%)
+  Score fitness final  : 0.73226
+  Générations réelles  : 42
+  Temps de calcul      : 0.127 s
+  Score baseline Lead-3: 0.063069
+  Gain GA vs baseline  : +0.669191  (+1061.0%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+Cent personnes conçues par procréation médicalement assistée (PMA) avec don de gamètes ont signé un appel demandant que les familles issues du don soient reconnues comme les autres familles.
+Cet appel est partagé par cent cinquante personnalités, dont la sociologue Irène Théry, le psychiatre Serge Hefez et l'historien Pierre Rosanvallon.
+Elles demandent que les parents soient de sexe différent ou non, que l'accès aux origines personnelles soit garanti à tous les enfants conçus par don, et que le projet de loi de bioéthique en cours d'examen au Parlement soit modifié en ce sens.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Tout ce qui s'en écartait était pointé du doigt.
+Depuis, la société a évolué.
+Le secret entourant ces conceptions était présenté comme protecteur pour les familles et pour les enfants.
+Or les choses ont radicalement changé.
+Mais parallèlement, elles ont renforcé le secret.
+Car le recours au don n'a rien de honteux !
+La question qui se pose aujourd'hui est celle des droits des personnes ainsi conçues.
+Car la levée de l'anonymat ne suffit pas si elle n'est pas accompagnée de mesures garantissant effectivement l'accès aux origines.
+Ces enfants savent nécessairement qu'ils ont été conçus par don, mais ils peuvent ignorer qui est leur donneur.
+Le projet de loi de bioéthique prévoit d'ouvrir la PMA aux couples de femmes et aux femmes célibataires.
+L'appel des cent personnes conçues par don et des cent cinquante personnalités va dans le bon sens.
+Ces enfants n'ont pas choisi leur mode de conception.
+Leur droit à connaître leurs origines est un droit fondamental, qui doit être garanti par la loi.
+La France a su évoluer sur beaucoup de questions liées à la famille et à la filiation.
+Il serait dommage de la manquer.
+------------------------------------------------------------------------

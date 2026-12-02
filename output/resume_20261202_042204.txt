@@ -1,0 +1,44 @@
+========================================================================
+  Résumé automatique par extraction — metaATAL
+  Généré le : 02/12/2026 04:22:04
+  Texte     : data/input.txt
+========================================================================
+
+[ Configuration ]
+  Croisement       : uniform
+  Stopwords        : true
+  Pop. size        : 50
+  Générations max  : 100
+  Taux mutation    : 0.1
+  Élite ratio      : 0.5
+  α / β / γ        : 1.0 / 0.5 / 0.3
+  Convergence      : true  patience=15  min_delta=1.0e-6
+
+[ Statistiques ]
+  Phrases totales      : 28
+  Phrases sélectionnées: 9  (32.1%)
+  Score fitness final  : 0.705538
+  Générations réelles  : 29
+  Temps de calcul      : 0.457 s
+  Score baseline Lead-3: 0.1519
+  Gain GA vs baseline  : +0.553638  (+364.5%)
+
+[ Résumé baseline Lead-3 ]
+------------------------------------------------------------------------
+D'ici 2050, la population mondiale devrait atteindre environ 9,7 milliards d'habitants tirant la demande alimentaire vers des niveaux de production que le secteur aura du mal à satisfaire en respectant les préceptes de la durabilité sans mutations profondes de la filière.
+Les industries agroalimentaires opèrent dans un environnement compétitif et aux ressources de plus en plus limitées, leur imposant de se démarquer par de l'innovation produit, procédé ou organisationnelle; quand elles y parviennent, leur productivité accrue leur permet de concilier rentabilité et prix abordables pour les consommateurs.
+Bien qu'elles génèrent de nombreux bénéfices sociaux et économiques (emploi de millions de personnes, création de valeur, etc.), les industries agroalimentaires ont un impact environnemental significatif.
+------------------------------------------------------------------------
+
+[ Résumé GA ]
+------------------------------------------------------------------------
+Ce périmètre du « champ à l'assiette » permet d'évaluer l'impact environnemental complet de l'alimentation.
+En France, le secteur alimentaire représente 22% de l'empreinte carbone moyenne d'un citoyen.
+Face à ces défis, il apparaît nécessaire de redéfinir la notion de performance industrielle dans le secteur agroalimentaire.
+Celle-ci se matérialise avant tout dans la manière dont les procédés de transformation sont conçus et pilotés, véritables leviers de compétitivité et de création de valeur pour l'entreprise.
+Ils peuvent inclure des étapes telles que la fermentation, la cuisson, la pasteurisation, le séchage, l'extrusion, ou encore l'emballage.
+L'intégration simultanée de ces dimensions est indispensable pour garantir la durabilité et la compétitivité des entreprises.
+Ainsi, la recherche d'un compromis équilibré entre objectifs économiques, environnementaux et qualitatifs constitue un enjeu majeur pour l'optimisation et le pilotage des procédés agroalimentaires.
+Dans l'industrie chimique, l'optimisation multi-objectifs est largement utilisée pour optimiser les performances de procédés.
+Malgré la collecte de données étendue, leur analyse reste encore souvent imparfaite et incomplète à ce jour.
+------------------------------------------------------------------------
